@@ -1,3 +1,5 @@
+import AppKit
+import Carbon.HIToolbox
 import Testing
 
 @testable import Tinycast
@@ -191,5 +193,37 @@ struct PaletteShortcutTests {
     ])
     func anOpenMenuStaysOpenFor(_ shortcut: PaletteShortcut) {
         #expect(!shortcut.closesMenu)
+    }
+
+    // MARK: The Actions menu's chord
+
+    @MainActor private static func keyDown(_ keyCode: Int, _ flags: NSEvent.ModifierFlags) throws -> NSEvent {
+        try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0,
+                context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false,
+                keyCode: UInt16(keyCode)))
+    }
+
+    @MainActor private static func keyCode(typing character: String) throws -> Int {
+        try #require(ASCIIKeyboardLayout.baseCharacters(for: 0..<128).first { $0.value == character }?.key)
+    }
+
+    @MainActor @Test func withNothingRecordedTheActionsMenuOpensOnTheLayoutsCommandK() throws {
+        let unrecorded = ActionsMenuShortcut(recorded: nil)
+        let kKey = try Self.keyCode(typing: "k")
+        #expect(unrecorded.keycaps == ["⌘", "K"])
+        #expect(unrecorded.matches(try Self.keyDown(kKey, .command)))
+        #expect(!unrecorded.matches(try Self.keyDown(kKey, .control)))
+        #expect(!unrecorded.matches(try Self.keyDown(try Self.keyCode(typing: "j"), .command)))
+    }
+
+    @MainActor @Test func aRecordedChordReplacesCommandK() throws {
+        let recorded = ActionsMenuShortcut(
+            recorded: KeyShortcut(carbonKeyCode: kVK_ANSI_K, carbonModifiers: controlKey))
+        #expect(recorded.keycaps.first == "⌃")
+        #expect(recorded.matches(try Self.keyDown(kVK_ANSI_K, .control)))
+        #expect(!recorded.matches(try Self.keyDown(kVK_ANSI_K, .command)))
+        #expect(!recorded.matches(try Self.keyDown(kVK_ANSI_K, [.control, .shift])))
     }
 }

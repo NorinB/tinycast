@@ -625,7 +625,7 @@ final class AppCore {
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
         case .appleShortcut: return settings.appleShortcutsEnabled
         case .extensionCommand: return settings.extensionsEnabled
-        case .togglePalette, .app, .settingsPane, .systemAction: return true
+        case .togglePalette, .actionsMenu, .app, .settingsPane, .systemAction: return true
         }
     }
 
@@ -655,7 +655,7 @@ final class AppCore {
             return snippetsStore.record(id: id)?.snippet.name
         case .extensionCommand(let entryID):
             return appIndex.apps.first { $0.kind == .extensionCommand && $0.id == entryID }?.name
-        case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
+        case .togglePalette, .dictation, .actionsMenu, .command, .systemAction, .windowCommand:
             return nil
         }
     }

@@ -216,7 +216,7 @@ final class ShortcutCaptureSession {
     ) {
         let keys = ModifierKey.held(in: UInt64(flags), globeDown: heldGlobe)
         heldModifier = keys.count == 1 ? keys.first : nil
-        guard let event = detector.handle(keys, at: timestamp) else { return }
+        guard !action.isPaletteLocal, let event = detector.handle(keys, at: timestamp) else { return }
         switch event {
         case .pressed(let key):
             if key != awaitingSecondModifier { cancelModifierCommit() }

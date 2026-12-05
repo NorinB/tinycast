@@ -135,6 +135,9 @@ enum SettingsSearchCatalog {
             .generalGeneral, "Escape Key Behavior",
             keywords: ["escape", "esc", "back", "close", "navigate"]),
         .init(
+            .generalGeneral, "Actions Menu",
+            keywords: ["shortcut", "hotkey", "command k", "action panel"]),
+        .init(
             .generalGeneral, "Auto-switch input source",
             keywords: ["keyboard", "layout", "language", "abc"]),
         .init(

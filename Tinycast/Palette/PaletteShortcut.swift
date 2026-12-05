@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// A chord aimed at the selected row. The palette recognises it; the screen decides what it does.
 enum PaletteShortcut: Equatable {
@@ -111,5 +111,29 @@ enum PaletteShortcut: Equatable {
             .continueInChat:
             false
         }
+    }
+}
+
+/// The Actions menu's chord: the layout's ⌘K until Settings records another.
+struct ActionsMenuShortcut: Equatable {
+    let recorded: KeyShortcut?
+
+    @MainActor var keycaps: [String] { recorded?.keycaps ?? ["⌘", "K"] }
+
+    @MainActor func matches(_ event: NSEvent) -> Bool {
+        guard event.type == .keyDown else { return false }
+        guard let recorded else {
+            let character =
+                ASCIIKeyboardLayout.character(for: event)?.lowercased()
+                ?? event.charactersIgnoringModifiers?.lowercased()
+            return event.modifierFlags.contains(.command) && character == "k"
+        }
+        return recorded.matches(keyCode: Int(event.keyCode), modifierFlags: event.modifierFlags)
+    }
+}
+
+extension HotKeyManager {
+    var actionsMenuShortcut: ActionsMenuShortcut {
+        ActionsMenuShortcut(recorded: binding(for: .actionsMenu)?.shortcut)
     }
 }

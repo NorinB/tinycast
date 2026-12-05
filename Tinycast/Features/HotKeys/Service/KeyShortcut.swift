@@ -31,6 +31,13 @@ struct KeyShortcut: Hashable, Sendable {
 
     var modifierFlags: NSEvent.ModifierFlags { Self.modifierFlags(from: carbonModifiers) }
 
+    /// Arrows and F-keys always carry `.function`, so 🌐 counts only where the chord has it.
+    func matches(keyCode: Int, modifierFlags pressed: NSEvent.ModifierFlags) -> Bool {
+        var compared: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
+        if modifierFlags.contains(.function) { compared.insert(.function) }
+        return keyCode == carbonKeyCode && pressed.intersection(compared) == modifierFlags
+    }
+
     static func modifierFlags(from carbonModifiers: Int) -> NSEvent.ModifierFlags {
         var flags: NSEvent.ModifierFlags = []
         if carbonModifiers & controlKey != 0 { flags.insert(.control) }

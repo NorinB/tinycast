@@ -53,6 +53,13 @@ struct GeneralSettingsView: View {
                     SettingsRowTitle(.generalGeneral, "Escape Key Behavior")
                     Text("When the search field is empty.")
                 }
+                SettingsRow(
+                    title: "Actions Menu",
+                    subtitle: String(localized: "Opens with ⌘K until another shortcut is recorded."),
+                    anchor: .generalGeneral
+                ) {
+                    ShortcutRecorder(action: .actionsMenu)
+                }
                 // Empty only when TIS fails; one layout still lists, so the row stays put.
                 if !inputSources.isEmpty {
                     Picker(selection: $settings.autoSwitchInputSourceID) {

@@ -47,6 +47,10 @@ uses Spotlight's shortcut.
   `.combo` is a Carbon registration; all modifier-only bindings are recognized by
   `ModifierTapMonitor`, because Carbon cannot see a lone modifier at all. Its `Codable` is the
   synthesised one.
+- **`HotKeyAction.actionsMenu` is recorded here but never registered.** It is `isPaletteLocal`: the
+  palette compares each key-down against it through `ActionsMenuShortcut` while it is key, so the chord
+  stays free everywhere else. Unrecorded, the palette keeps the layout's ⌘K. The recorder refuses a
+  modifier tap for it, since there is no key-down to match.
 - `KeyShortcut`'s hand-written `init(from:)` is a correctness seam, not a format one: it routes every
   decode through the initializer that masks device modifier bits off.
 - **The modifier-only detectors stay Foundation-only and pure** for `HotKeyTests`, with the clock

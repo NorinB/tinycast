@@ -3,8 +3,9 @@ title: Keyboard shortcuts
 description: Every built-in shortcut in the palette and its screens, in one place.
 ---
 
-These shortcuts are built in and can't be changed. For shortcuts you record yourself, see
-[Hotkeys](/docs/reference/hotkeys).
+These shortcuts are built in and can't be changed, with one exception: the Actions menu's shortcut
+can be recorded in **Settings → General → Actions Menu**. For the other shortcuts you record
+yourself, see [Hotkeys](/docs/reference/hotkeys).
 
 Letter shortcuts follow your ASCII keyboard layout even while a non-Latin input source is active.
 Dvorak and other ASCII layouts keep their own letter positions. Number shortcuts use the physical
@@ -16,7 +17,7 @@ number row. See [the palette](/docs/palette#emacs-chords) for input-method behav
 | --------------------------------------------------- | ------------------------------------------------------- |
 | <kbd>return</kbd>                                   | Main action                                             |
 | <kbd>⌘</kbd><kbd>return</kbd>                       | Second action                                           |
-| <kbd>⌘</kbd><kbd>K</kbd>                            | Actions menu                                            |
+| <kbd>⌘</kbd><kbd>K</kbd>                            | Actions menu, unless you recorded another shortcut      |
 | <kbd>↑</kbd> <kbd>↓</kbd>                           | Move the selection                                      |
 | <kbd>⌃</kbd><kbd>N</kbd> / <kbd>⌃</kbd><kbd>P</kbd> | Same as <kbd>↓</kbd> / <kbd>↑</kbd>                     |
 | <kbd>⌃</kbd><kbd>F</kbd> / <kbd>⌃</kbd><kbd>B</kbd> | Same as <kbd>→</kbd> / <kbd>←</kbd>                     |

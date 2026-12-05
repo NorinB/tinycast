@@ -666,7 +666,9 @@ Panel-owned chords use the same translation directly. A ⌘ chord translates thr
 Command table, so "Dvorak – QWERTY ⌘" keeps giving QWERTY positions while Command is held; a ⌃ chord
 translates without it, since only Command is remapped. A non-ASCII input source or IME therefore
 cannot turn ⌘K into a different logical key, while Dvorak and other ASCII layouts keep their own
-letter positions. A key SwiftUI spells in the private-use area (the arrows, and the page, home and
+letter positions. The Actions menu's chord is the one exception once it is recorded in Settings:
+`ActionsMenuShortcut` then compares the key code and the exact modifiers, as a global hotkey does,
+and ⌘K goes back to whatever else would take it. A key SwiftUI spells in the private-use area (the arrows, and the page, home and
 forward-delete keys) skips the recovery outright: `UCKeyTranslate` answers those keycodes with ASCII
 control characters, which the ASCII test would otherwise accept in place of the key itself, and a
 layout has no letter position to recover for them anyway. No replacement event is synthesized, and

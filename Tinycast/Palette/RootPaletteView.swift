@@ -24,6 +24,7 @@ struct RootPaletteView: View {
     @Environment(SnippetsStore.self) private var snippets
     @Environment(ExtensionManager.self) private var extensions
     @Environment(AppSettings.self) private var settings
+    @Environment(HotKeyManager.self) private var hotKeys
     @Environment(\.metrics) private var metrics
     @Environment(\.openURL) private var openURL
     @FocusState private var searchFocused: Bool
@@ -664,9 +665,8 @@ struct RootPaletteView: View {
                 ExtensionShortcutKeys(
                     screen: { menuOpen ? nil : screen as? ExtensionCommandScreen }, selection: sel)
             )
-            .onKeyPress(phases: .down) { press in
-                guard press.modifiers.contains(.command),
-                    ASCIIKeyboardLayout.matches(press.key, character: "k")
+            .onKeyPress(phases: .down) { _ in
+                guard let event = NSApp.currentEvent, hotKeys.actionsMenuShortcut.matches(event)
                 else { return .ignored }
                 // A control's open list owns the screen, so a second panel may never open over it.
                 guard !vm.isControlListOpen else { return .handled }
@@ -1072,8 +1072,9 @@ struct RootPaletteView: View {
                             .font(metrics.typography.bar)
                             .foregroundStyle(Theme.Colors.textSecondary)
                         HStack(spacing: metrics.spacing.xxs) {
-                            KeyCapChip(text: "⌘", style: .outline)
-                            KeyCapChip(text: "K", style: .outline)
+                            ForEach(hotKeys.actionsMenuShortcut.keycaps, id: \.self) { cap in
+                                KeyCapChip(text: cap, style: .outline)
+                            }
                         }
                     }
                 }
@@ -1305,6 +1306,10 @@ struct RootPaletteView: View {
             break
         }
 
+        if hotKeys.actionsMenuShortcut.matches(event) {
+            toggleActions()
+            return true
+        }
         guard !modifiers.isDisjoint(with: [.command, .control]) else { return false }
         let character =
             ASCIIKeyboardLayout.character(for: event)?.lowercased()
@@ -1318,10 +1323,6 @@ struct RootPaletteView: View {
                 moveMenu(-1)
                 return true
             }
-        }
-        if modifiers.contains(.command), character == "k" {
-            toggleActions()
-            return true
         }
         if modifiers.contains(.command), character == "p", performFilterAction() { return true }
         if let shortcut = PaletteShortcut.resolve(

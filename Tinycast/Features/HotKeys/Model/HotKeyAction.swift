@@ -4,6 +4,8 @@ enum HotKeyAction: Codable, Hashable, Sendable {
     /// Fixed actions with no command row of their own.
     case togglePalette
     case dictation
+    /// Matched by the palette while it is key, so Carbon never registers it system-wide.
+    case actionsMenu
     /// Parameterised over the catalog, so a new built-in command is bindable with no case here.
     case command(CommandID)
     case app(bundleID: String)
@@ -26,6 +28,7 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         switch self {
         case .togglePalette: "hotkey.togglePalette"
         case .dictation: "hotkey.dictation"
+        case .actionsMenu: "hotkey.actionsMenu"
         case .command(let id): "hotkey." + id.rawValue
         case .app(let bundleID): "hotkey.app." + bundleID
         case .settingsPane(let bundleID): "hotkey.pane." + bundleID
@@ -44,6 +47,9 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         }
     }
 
+    /// A window answers these itself while it is key; a modifier tap has no key-down to match.
+    var isPaletteLocal: Bool { self == .actionsMenu }
+
     static let builtInActions: [HotKeyAction] =
-        [.togglePalette, .dictation] + CommandID.allCases.compactMap(\.hotKeyAction)
+        [.togglePalette, .dictation, .actionsMenu] + CommandID.allCases.compactMap(\.hotKeyAction)
 }

@@ -343,6 +343,35 @@ struct HotKeyTests {
         #expect(HotKeyAction.builtInActions.contains(.togglePalette))
     }
 
+    @Test func theActionsMenuChordIsBindableButStaysInsideThePalette() {
+        #expect(HotKeyAction.builtInActions.contains(.actionsMenu))
+        #expect(HotKeyAction.actionsMenu.defaultsKey == "hotkey.actionsMenu")
+        #expect(HotKeyAction.actionsMenu.isPaletteLocal)
+        #expect(!HotKeyAction.togglePalette.isPaletteLocal)
+    }
+
+    // MARK: Matching a key-down
+
+    @Test func aChordMatchesOnlyItsOwnKeyAndExactModifiers() {
+        let chord = KeyShortcut(carbonKeyCode: kVK_ANSI_K, carbonModifiers: controlKey)
+        #expect(chord.matches(keyCode: kVK_ANSI_K, modifierFlags: .control))
+        #expect(chord.matches(keyCode: kVK_ANSI_K, modifierFlags: [.control, .capsLock, .numericPad]))
+        #expect(!chord.matches(keyCode: kVK_ANSI_K, modifierFlags: [.control, .shift]))
+        #expect(!chord.matches(keyCode: kVK_ANSI_K, modifierFlags: .command))
+        #expect(!chord.matches(keyCode: kVK_ANSI_J, modifierFlags: .control))
+    }
+
+    @Test func aGlobeChordNeedsGlobeHeld() {
+        let chord = KeyShortcut(carbonKeyCode: kVK_ANSI_K, carbonModifiers: kEventKeyModifierFnMask)
+        #expect(chord.matches(keyCode: kVK_ANSI_K, modifierFlags: .function))
+        #expect(!chord.matches(keyCode: kVK_ANSI_K, modifierFlags: []))
+    }
+
+    @Test func anArrowChordIgnoresTheFunctionFlagEveryArrowCarries() {
+        let chord = KeyShortcut(carbonKeyCode: kVK_DownArrow, carbonModifiers: optionKey)
+        #expect(chord.matches(keyCode: kVK_DownArrow, modifierFlags: [.option, .function, .numericPad]))
+    }
+
     @Test(arguments: BuiltInQuickAction.allCases)
     func eachQuickActionsCommandCarriesItsTitle(_ action: BuiltInQuickAction) {
         #expect(CommandID(action).name == action.title)
